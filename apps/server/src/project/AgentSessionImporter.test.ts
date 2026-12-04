@@ -981,8 +981,8 @@ it.effect("repeated imports reach linked-worktree sessions behind the scan budge
     yield* fs.makeDirectory(sessions, { recursive: true });
     const nowMs = DateTime.toEpochMillis(now);
     yield* TestClock.setTime(nowMs);
-    // One more session than the 100-transcript scan budget, all run in the linked worktree.
-    for (let index = 0; index < 101; index++) {
+    // One more session than the 500-transcript scan budget, all run in the linked worktree.
+    for (let index = 0; index < 501; index++) {
       const file = path.join(sessions, `rollout-${String(index).padStart(3, "0")}.jsonl`);
       const records = [
         { type: "session_meta", payload: { id: `session-${index}`, cwd: worktree } },
@@ -1041,11 +1041,11 @@ it.effect("repeated imports reach linked-worktree sessions behind the scan budge
       scanner: Context.get(scannerContext, AgentSessionScanner.AgentSessionScanner),
     });
 
-    expect(yield* importer.run).toEqual({ importedCount: 100, skippedCount: 1 });
+    expect(yield* importer.run).toEqual({ importedCount: 500, skippedCount: 1 });
     expect(yield* importer.run).toEqual({ importedCount: 1, skippedCount: 0 });
     const oldest = yield* ProjectionStore.ProjectionStoreV2.pipe(
       Effect.flatMap((projections) =>
-        projections.getThread(ThreadId.make("import:codex:session-100")),
+        projections.getThread(ThreadId.make("import:codex:session-500")),
       ),
     );
     expect(oldest.worktreePath).toBe(worktree);
